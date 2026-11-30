@@ -6,6 +6,7 @@ provider "registry.terraform.io/scaleway/scaleway" {
   constraints = "~> 2.40"
   hashes = [
     "h1:IooMVk4wyVm7WpjQnjlQSK7FCAyh2FXgkZxd1xN0sBk=",
+    "h1:Jj5lGuAyqCcQOEcFXpCZ1DmCUp1/NyPv5gZ+oqLs4dA=",
     "zh:1b8b093643681b81df6fd672d1cca5fa478c6beb5c1e163edf2ed86e07208b7e",
     "zh:22ca70e2527ea0b1b6fa3830f4237a8720e05669e766509aebe7c1a8871cf345",
     "zh:2604434bb120cf28ce401c233dded7ef775c536a5b560d76c1a2cb615b5df844",
