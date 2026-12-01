@@ -1,19 +1,35 @@
+# Vérifications avant chaque commit.
+#
+# Windows (Smart App Control) bloque les petits .exe que pip fabrique pour
+# chaque outil (trailing-whitespace-fixer.exe, etc.) et le gitleaks.exe compilé
+# par pre-commit : ce sont des fichiers uniques, sans signature ni réputation.
+# On garde les mêmes vérifications, mais on les lance par « python -m » (le
+# python.exe de l'environnement est un fichier connu, il n'est pas bloqué) et
+# on utilise le gitleaks officiel installé sur la machine.
+# Détails : docs/pre-commit-windows.md
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
     hooks:
       - id: trailing-whitespace
+        entry: python -m pre_commit_hooks.trailing_whitespace_fixer
       - id: end-of-file-fixer
+        entry: python -m pre_commit_hooks.end_of_file_fixer
       - id: check-added-large-files
+        entry: python -m pre_commit_hooks.check_added_large_files
         args: ["--maxkb=1500"]
       - id: detect-private-key
+        entry: python -m pre_commit_hooks.detect_private_key
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.6.9
     hooks:
       - id: ruff
         args: ["--fix"]
       - id: ruff-format
-  - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.21.2
+  - repo: local
     hooks:
       - id: gitleaks
+        name: gitleaks (secrets)
+        language: system
+        entry: gitleaks git --pre-commit --redact --staged --verbose
+        pass_filenames: false
