@@ -20,7 +20,7 @@ Ce dépôt contient tout ce qui tourne autour de la boutique sans être la bouti
 | Étape | Quoi | Outils |
 |---|---|---|
 | 1 | Brancher le générateur sur la boutique, au paiement | webhook de la boutique |
-| 2 | Créer le serveur du générateur (code prêt dans `infra/`, hébergeur à valider) | Terraform, Caddy |
+| 2 | Générateur en production chez o2switch (application Python de cPanel), voir `infra/o2switch/` | Passenger, a2wsgi |
 | 3 | Prévision des ventes, segmentation des acheteuses | scikit-learn, MLflow |
 | 4 | Assistants : réponses aux clientes, idées de contenu, aide à la création | LLM via LiteLLM, compteur de coût par conversation |
 
@@ -70,7 +70,7 @@ src/gemmw/
   texte_image/     classement des commentaires, visuels (à venir)
   api/             le générateur de livrets au prénom et son service web
 tests/             un test par comportement, fixtures HTML figées
-infra/             le serveur du générateur : Terraform (Scaleway), Docker Compose, Caddy
+infra/             le générateur en production : o2switch (Passenger) ; Terraform, Docker Compose et Caddy gardés comme autre chemin possible
 .github/workflows/ ci.yml (à chaque push), collecte.yml (chaque lundi)
 docs/decisions/    une décision d'architecture par fichier
 ```

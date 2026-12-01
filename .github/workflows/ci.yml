@@ -42,15 +42,3 @@ jobs:
           docker run -d --name gemmw-essai -p 8000:8000 -e GEMMW_API_CLE=essai gemmw-generateur
           for i in $(seq 1 20); do curl -fs localhost:8000/sante && exit 0; sleep 1; done
           docker logs gemmw-essai; exit 1
-
-  infra:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
-      - name: Terraform (format et validation, sans compte Scaleway)
-        working-directory: infra/terraform
-        run: |
-          terraform fmt -check -recursive
-          terraform init -backend=false
-          terraform validate

@@ -1,6 +1,6 @@
 # 0004. Un petit serveur Scaleway pour le générateur
 
-Date : 2026-11-10 · Statut : proposée
+Date : 2026-11-10 · Statut : remplacée par la décision 0005 (2026-11-30)
 
 ## Contexte
 
