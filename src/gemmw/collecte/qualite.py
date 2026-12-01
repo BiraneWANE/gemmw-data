@@ -15,7 +15,10 @@ from pathlib import Path
 
 CHAMPS_OBLIGATOIRES = ("releve_le", "site", "titre", "prix_eur", "url")
 PRIX_MIN_EUR = 0.5
-PRIX_MAX_EUR = 200.0
+# Plafond large : les concurrents vendent aussi des packs (un « Pack XXL 3 - 6 ans » à 210 €
+# en décembre 2026 a bloqué trois collectes avec l'ancien plafond de 200 €). Le contrôle sert à
+# repérer un prix mal lu (0 €, 15 990 €), pas à juger les prix des concurrents.
+PRIX_MAX_EUR = 500.0
 
 
 @dataclass(frozen=True)

@@ -29,6 +29,12 @@ def test_releve_vide_ou_casse_echoue():
     assert any(e.startswith("prix entre") for e in echecs)
 
 
+def test_un_pack_cher_ne_bloque_pas_la_collecte():
+    # Cas réel de décembre 2026 : un pack à 210 € chez un concurrent.
+    lignes = [ligne(f"u{i}", 6.0 + i) for i in range(5)] + [ligne("pack", 210.0, initial=300.0)]
+    assert tout_passe(controler_releve(lignes, ("A",)))
+
+
 def test_promo_incoherente_detectee():
     lignes = [ligne(f"u{i}", 6.0) for i in range(5)] + [ligne("p", 9.0, initial=8.0)]
     res = {r.attente: r.succes for r in controler_releve(lignes)}

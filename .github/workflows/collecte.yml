@@ -8,6 +8,9 @@ on:
 jobs:
   collecte:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write   # pour ouvrir un ticket quand la collecte échoue
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v3
@@ -35,7 +38,10 @@ jobs:
           echo "fichier=data/brut/releve-$(date -u +%F).jsonl" >> "$GITHUB_OUTPUT"
 
       - name: Contrôler la qualité du relevé
-        run: uv run python -m gemmw.cli controle-releve "${{ steps.collecte.outputs.fichier }}"
+        # tee garde le détail des contrôles pour le ticket d'échec ; pipefail (shell bash
+        # par défaut sur GitHub) conserve le code de sortie du contrôle.
+        run: |
+          uv run python -m gemmw.cli controle-releve "${{ steps.collecte.outputs.fichier }}" | tee controle.txt
 
       - name: Comparer au relevé précédent et alerter
         env:
@@ -44,6 +50,37 @@ jobs:
         run: >
           uv run python -m gemmw.cli alerte "${{ steps.collecte.outputs.fichier }}"
           --resume "$GITHUB_STEP_SUMMARY" --telegram
+
+      # Un échec ne doit jamais passer inaperçu : en novembre 2026, trois collectes ont échoué
+      # sans que personne le voie. On ouvre (ou complète) un ticket, visible sur la page du dépôt
+      # et envoyé par mail par GitHub.
+      - name: Prévenir en cas d'échec
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          titre="Collecte du lundi en échec"
+          lien="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          {
+            echo "La collecte du $(date -u +%F) a échoué : $lien"
+            echo
+            if [ -s controle.txt ]; then
+              echo "Contrôles du relevé :"
+              echo
+              echo '```'
+              cat controle.txt
+              echo '```'
+            else
+              echo "Pas de contrôle : l'échec vient d'une étape avant (installation ou relevé)."
+            fi
+          } > corps.md
+          cat corps.md >> "$GITHUB_STEP_SUMMARY"
+          ouvert=$(gh issue list --repo "${{ github.repository }}" --state open --search "$titre in:title" --json number --jq '.[0].number')
+          if [ -n "$ouvert" ]; then
+            gh issue comment "$ouvert" --repo "${{ github.repository }}" --body-file corps.md
+          else
+            gh issue create --repo "${{ github.repository }}" --title "$titre" --body-file corps.md
+          fi
 
       - name: Garder les relevés pour la semaine prochaine
         if: always()
